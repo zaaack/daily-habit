@@ -228,8 +228,8 @@ export function ProjectDetail() {
                                         unit={project.unit}
                                         color={project.color}
                                         disabled={d > today}
-                                        onCycle={() =>
-                                            void cycleCheckin(project.id, d)
+                                        onCycle={(next) =>
+                                            void cycleCheckin(project.id, d, next)
                                         }
                                     />
                                 </div>

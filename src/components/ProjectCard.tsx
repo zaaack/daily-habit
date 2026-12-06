@@ -112,7 +112,7 @@ export function ProjectCard({
                                 color={project.color}
                                 compact
                                 disabled={isFuture}
-                                onCycle={() => void cycleCheckin(project.id, d)}
+                                onCycle={(next) => void cycleCheckin(project.id, d, next)}
                             />
                         </div>
                     );

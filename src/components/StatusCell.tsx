@@ -13,10 +13,10 @@ interface Props {
     compact?: boolean;
     disabled?: boolean;
     refreshKey?: number;
-    onCycle: () => void;
+    onCycle: (status: CheckStatus | null) => void;
 }
 
-function nextStatus(cur: CheckStatus | undefined): CheckStatus | null {
+function nextStatus(cur: CheckStatus | null | undefined): CheckStatus | null {
     if (!cur) return "success";
     if (cur === "success") return "fail";
     return null;
@@ -37,9 +37,15 @@ export function StatusCell({
         CheckStatus | null | undefined
     >(undefined);
     const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const confirmed = useRef<CheckStatus | null>(checkin?.status ?? null);
 
     useEffect(() => {
-        setOptimistic(undefined);
+        const persisted = checkin?.status ?? null;
+        const external = persisted !== confirmed.current;
+        confirmed.current = persisted;
+        setOptimistic((opt) =>
+            opt === undefined || persisted === opt || external ? undefined : opt,
+        );
     }, [checkin]);
 
     const status = optimistic !== undefined ? optimistic : checkin?.status;
@@ -53,8 +59,9 @@ export function StatusCell({
     const defaultCls = "!bg-slate-800/30 !border-slate-600/70 hover:!bg-slate-800/50";
 
     function handleClick() {
-        setOptimistic(nextStatus(checkin?.status));
-        onCycle();
+        const next = nextStatus(status);
+        setOptimistic(next);
+        onCycle(next);
     }
 
     function startLongPress() {

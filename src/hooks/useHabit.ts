@@ -124,25 +124,23 @@ export function useHabitActions() {
     })
   }, [db])
 
-  const cycleCheckin = useCallback(async (projectId: string, date: string) => {
+  const cycleCheckin = useCallback(async (
+    projectId: string,
+    date: string,
+    status: CheckStatus | null,
+  ) => {
     await withWrite(async () => {
-      const cur = await db.selectFrom('checkins').selectAll()
-        .where('project_id', '=', projectId).where('date', '=', date).executeTakeFirst()
-      const c = cur ? rowToCheckin(cur) : undefined
       const now = nowMs()
-      if (!c || c.status === 'deleted') {
-        await db.insertInto('checkins').values(checkinToRow({
-          projectId, date, status: 'success', value: null, note: null, updatedAt: now,
-        })).onConflict((oc) => oc.columns(['project_id', 'date']).doUpdateSet({
-          status: 'success', value: null, note: null, updated_at: now,
-        })).execute()
-      } else if (c.status === 'success') {
-        await db.updateTable('checkins').set({ status: 'fail', updated_at: now })
-          .where('project_id', '=', projectId).where('date', '=', date).execute()
-      } else {
+      if (status === null) {
         await db.deleteFrom('checkins')
           .where('project_id', '=', projectId).where('date', '=', date).execute()
+        return
       }
+      await db.insertInto('checkins').values(checkinToRow({
+        projectId, date, status, value: null, note: null, updatedAt: now,
+      })).onConflict((oc) => oc.columns(['project_id', 'date']).doUpdateSet({
+        status, updated_at: now,
+      })).execute()
     })
   }, [db])
 
