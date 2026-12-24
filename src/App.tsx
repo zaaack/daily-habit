@@ -102,7 +102,18 @@ export function App() {
   }
 
   return (
-    <SyncProvider db={db} engine={engine ?? undefined} syncAfterWrite={configured}>
+    <SyncProvider
+      db={db}
+      engine={engine ?? undefined}
+      syncAfterWrite={configured}
+      syncPlugin={{
+        onError: (e) => {
+          const msg = e instanceof Error ? e.message : String(e)
+          console.error('sync failed:', e)
+          useAppStore.getState().setSyncError(msg)
+        },
+      }}
+    >
       <RouterProvider router={router} />
       <ConflictDialog />
       <DebugPanel />

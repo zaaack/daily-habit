@@ -14,6 +14,7 @@ interface AppState {
   ready: boolean;
   bootError: string | null;
   conflicts: ConflictNotice[];
+  syncError: string | null;
   filterState: FilterState;
   sortMode: boolean;
   engine: SyncEngine | null;
@@ -22,6 +23,7 @@ interface AppState {
   init(): Promise<void>;
   reconfigureEngine(): Promise<boolean>;
   clearConflicts(): void;
+  setSyncError(error: string | null): void;
   setFilterState(state: FilterState): void;
   toggleSortMode(): void;
   setSortMode(v: boolean): void;
@@ -33,6 +35,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   ready: false,
   bootError: null,
   conflicts: [],
+  syncError: null,
   filterState: { normal: true, archived: false, deleted: false },
   sortMode: false,
   engine: null,
@@ -75,6 +78,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   clearConflicts() {
     set({ conflicts: [] });
+  },
+
+  setSyncError(error) {
+    set({ syncError: error });
   },
 
   setFilterState(state) {

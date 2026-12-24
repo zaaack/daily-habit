@@ -229,7 +229,7 @@ export function ProjectDetail() {
                                         color={project.color}
                                         disabled={d > today}
                                         onCycle={(next) =>
-                                            void cycleCheckin(project.id, d, next)
+                                            void cycleCheckin(project.id, d, next).catch((e) => console.error('checkin write failed:', e))
                                         }
                                     />
                                 </div>

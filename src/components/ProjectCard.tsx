@@ -112,7 +112,7 @@ export function ProjectCard({
                                 color={project.color}
                                 compact
                                 disabled={isFuture}
-                                onCycle={(next) => void cycleCheckin(project.id, d, next)}
+                                onCycle={(next) => void cycleCheckin(project.id, d, next).catch((e) => console.error('checkin write failed:', e))}
                             />
                         </div>
                     );

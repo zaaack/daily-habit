@@ -6,6 +6,7 @@ import { useSyncEvent, useSync } from 'sqlite-remote-sync/react'
 import { cn } from '@/lib/cn'
 import { formatDistanceToNow } from 'date-fns'
 import { getDateFnsLocale } from '@/i18n/locale'
+import { useEffect } from 'react'
 
 export function Layout() {
   const { t } = useTranslation()
@@ -27,7 +28,13 @@ export function Layout() {
           <SyncBadge isSyncing={sync.isSyncing} />
           <button
             className="btn-ghost p-2 rounded-xl"
-            onClick={() => void sync.sync()}
+            onClick={() => {
+              const setSyncError = useAppStore.getState().setSyncError
+              sync.sync().then(
+                () => setSyncError(null),
+                (e) => setSyncError(e instanceof Error ? e.message : String(e)),
+              )
+            }}
             title={t('layout.syncNow')}
             aria-label={t('layout.syncNow')}
           >
@@ -81,12 +88,19 @@ function SyncBadge({ isSyncing }: { isSyncing: boolean }) {
   const { t, i18n } = useTranslation()
   const engine = useAppStore(s => s.engine)
   const configured = useAppStore(s => s.configured)
+  const syncError = useAppStore(s => s.syncError)
+  const setSyncError = useAppStore(s => s.setSyncError)
   const ev = useSyncEvent()
+
+  useEffect(() => {
+    if (ev?.type === 'pull' || ev?.type === 'push') setSyncError(null)
+  }, [ev, setSyncError])
 
   let label: string
   let color = 'text-slate-400'
 
   if (ev?.type === 'error') { label = t('sync.error'); color = 'text-rose-400' }
+  else if (syncError) { label = t('sync.error'); color = 'text-rose-400' }
   else if (ev?.type === 'conflict') { label = t('sync.conflict'); color = 'text-amber-300' }
   else if (isSyncing) { label = t('sync.syncing'); color = 'text-amber-400' }
   else if (ev?.type === 'pull') { label = t('sync.synced', { relative: formatDistanceToNow(new Date(), { addSuffix: true, locale: getDateFnsLocale(i18n.language) }) }); color = 'text-slate-400' }
@@ -94,5 +108,5 @@ function SyncBadge({ isSyncing }: { isSyncing: boolean }) {
   else if (engine) { label = t('sync.syncedShort') }
   else { label = t('sync.idle') }
 
-  return <span className={cn('text-xs font-medium', color)}>{label}</span>
+  return <span className={cn('text-xs font-medium', color)} title={syncError ?? undefined}>{label}</span>
 }

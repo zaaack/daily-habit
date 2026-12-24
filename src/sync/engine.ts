@@ -21,14 +21,22 @@ export function normalizeDir(dir: string): string {
 }
 
 /** Abort any WebDAV fetch that stalls (unreachable host / hung server). */
-const DAV_FETCH_TIMEOUT_MS = 8000
+const DAV_FETCH_TIMEOUT_MS = 12000
 function davFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), DAV_FETCH_TIMEOUT_MS)
-  const signal = init?.signal ? AbortSignal.any([init.signal, ctrl.signal]) : ctrl.signal
+  const external = init?.signal
+  const onAbort = () => ctrl.abort()
+  if (external) {
+    if (external.aborted) ctrl.abort()
+    else external.addEventListener('abort', onAbort, { once: true })
+  }
   return globalThis
-    .fetch(input, { ...init, signal })
-    .finally(() => clearTimeout(timer))
+    .fetch(input, { ...init, signal: ctrl.signal })
+    .finally(() => {
+      clearTimeout(timer)
+      external?.removeEventListener('abort', onAbort)
+    })
 }
 
 export function loadConfig(): WebDavConfig | null {
@@ -83,13 +91,23 @@ async function resolveBaseUrl(cfg: WebDavConfig): Promise<string> {
 async function makeBackend(cfg: WebDavConfig | null): Promise<RemoteBackend> {
   if (!cfg) return new MemoryBackend()
   const base = await resolveBaseUrl(cfg)
-  return new WebDavBackend({ url: base, username: cfg.username, password: cfg.password })
+  return new WebDavBackend({
+    url: base,
+    username: cfg.username,
+    password: cfg.password,
+    fetch: davFetch as typeof fetch,
+  })
 }
 
 export async function testConnection(cfg: WebDavConfig): Promise<{ ok: boolean; message: string }> {
   try {
     const base = await resolveBaseUrl(cfg)
-    const backend = new WebDavBackend({ url: base, username: cfg.username, password: cfg.password })
+    const backend = new WebDavBackend({
+      url: base,
+      username: cfg.username,
+      password: cfg.password,
+      fetch: davFetch as typeof fetch,
+    })
     await backend.list('')
     return { ok: true, message: '连接成功' }
   } catch (e) {

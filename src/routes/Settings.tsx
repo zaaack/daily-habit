@@ -261,7 +261,7 @@ export function Settings() {
           </button>
           <button className="btn-primary" onClick={saveCfg} disabled={busy || !cfg.url}>{t('settings.save')}</button>
           <div className="flex-1" />
-          <button className="btn-ghost" onClick={() => void sync.sync()}>{t('settings.syncNow')}</button>
+          <button className="btn-ghost" onClick={() => { void sync.sync().catch(() => {}) }}>{t('settings.syncNow')}</button>
         </div>
         {testResult && (
           <div className={`text-xs font-medium ${testResult.ok ? 'text-brand-400' : 'text-rose-400'}`}>{testResult.message}</div>
