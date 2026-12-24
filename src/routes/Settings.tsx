@@ -8,6 +8,7 @@ import { useKysely, useSync } from 'sqlite-remote-sync/react'
 import { Download, Upload, Trash2, Sun, Moon, Monitor } from 'lucide-react'
 import { format } from 'date-fns'
 import { clearAll } from '@/db'
+import { toggleVConsole } from '@/lib/vconsole'
 
 type ThemeMode = 'auto' | 'light' | 'dark'
 
@@ -284,18 +285,18 @@ export function Settings() {
 
       <div className="card space-y-3">
         <div className="text-sm font-semibold text-slate-100">{t('settings.data')}</div>
-        <div className="flex items-center gap-2">
-          <button className="btn-outline" onClick={handleExport}><Download size={14} /> {t('settings.exportJson')}</button>
-          <label className="btn-outline cursor-pointer">
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="btn-outline shrink-0 whitespace-nowrap" onClick={handleExport}><Download size={14} /> {t('settings.exportJson')}</button>
+          <label className="btn-outline cursor-pointer shrink-0 whitespace-nowrap">
             <Upload size={14} /> {t('settings.importJson')}
             <input type="file" accept="application/json" hidden onChange={e => e.target.files?.[0] && handleImport(e.target.files[0])} />
           </label>
-          <label className="btn-outline cursor-pointer">
+          <label className="btn-outline cursor-pointer shrink-0 whitespace-nowrap">
             <Upload size={14} /> {t('settings.importMhabit')}
             <input type="file" accept="application/json" hidden onChange={e => e.target.files?.[0] && handleImportMhabitFile(e.target.files[0])} />
           </label>
           <div className="flex-1" />
-          <button className="btn-outline text-rose-500" onClick={handleClear}>
+          <button className="btn-outline text-rose-500 ml-auto shrink-0 whitespace-nowrap" onClick={handleClear}>
             <Trash2 size={14} /> {t('settings.clear')}
           </button>
         </div>
@@ -312,6 +313,13 @@ export function Settings() {
 
       <div className="text-center text-xs text-slate-400 pt-3 pb-2">
         <a href="https://github.com/zaaack/daily-habit" target="_blank" rel="noreferrer" className="hover:text-slate-200">Daily Habit</a> · v0.0.1
+        {' · '}
+        <button
+          className="underline hover:text-slate-200"
+          onClick={() => { void toggleVConsole() }}
+        >
+          调试面板
+        </button>
       </div>
     </div>
   )

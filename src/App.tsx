@@ -13,7 +13,7 @@ import { Settings } from "@/routes/Settings";
 import { NotFound } from "@/routes/NotFound";
 import { Layout } from "@/components/Layout";
 import { ConflictDialog } from "@/components/ConflictDialog";
-import { DebugPanel } from "@/components/DebugPanel";
+import { toggleVConsole } from "@/lib/vconsole";
 import { isWails } from "@/lib/platform";
 
 const router = createHashRouter([
@@ -86,6 +86,10 @@ export function App() {
           (window as any).go?.main?.App?.ToggleDevTools();
         }
       }
+      if (e.ctrlKey && e.shiftKey && e.key === "D") {
+        e.preventDefault();
+        void toggleVConsole();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -116,7 +120,6 @@ export function App() {
     >
       <RouterProvider router={router} />
       <ConflictDialog />
-      <DebugPanel />
     </SyncProvider>
   );
 }
