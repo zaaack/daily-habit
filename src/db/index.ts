@@ -2,7 +2,7 @@ import type { Kysely } from 'kysely'
 import type { SqliteAdapter } from 'sqlite-remote-sync'
 import { isAndroid } from '@/lib/platform'
 import { initWebDB } from './web'
-import { initAndroidDB } from './android'
+import { migrateNativeData } from './android'
 import type { DB } from './db'
 
 let _db: Kysely<DB> | null = null
@@ -10,7 +10,8 @@ let _adapter: SqliteAdapter | null = null
 let _bootPromise: Promise<void> | null = null
 
 async function doBoot(): Promise<void> {
-  const { db, adapter } = isAndroid ? await initAndroidDB() : await initWebDB()
+  const { db, adapter } = await initWebDB()
+  if (isAndroid) await migrateNativeData(db)
   _db = db
   _adapter = adapter
 }
