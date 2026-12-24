@@ -64,27 +64,35 @@ export function Home() {
     }),
   )
 
+  const visibleKey = filteredProjects.map(p => p.id).join('|')
+
   useEffect(() => {
     if (sorting) setLocalProjects(filteredProjects)
-  }, [sorting, filteredProjects])
+    // Re-sync only when sort mode opens or the visible set changes, so background
+    // data refreshes never overwrite the order the user is dragging.
+  }, [sorting, visibleKey])
 
   const displayProjects = sorting ? localProjects : filteredProjects
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
-    if (active.id !== over?.id) {
-      setLocalProjects(prev => {
-        const oldIndex = prev.findIndex(p => p.id === active.id)
-        const newIndex = prev.findIndex(p => p.id === over!.id)
-        if (oldIndex === -1 || newIndex === -1) return prev
-        return arrayMove(prev, oldIndex, newIndex)
-      })
-    }
+    if (active.id === over?.id) return
+    const oldIndex = localProjects.findIndex(p => p.id === active.id)
+    const newIndex = localProjects.findIndex(p => p.id === over?.id)
+    if (oldIndex === -1 || newIndex === -1) return
+    const next = arrayMove(localProjects, oldIndex, newIndex)
+    setLocalProjects(next)
+    // Persist right away so leaving sort mode by any path keeps the new order.
+    void reorderProjects(next.map(p => p.id)).catch((e) => console.error('reorder failed:', e))
   }
 
-  const doneSorting = () => {
+  const doneSorting = async () => {
+    try {
+      await reorderProjects(localProjects.map(p => p.id))
+    } catch (e) {
+      console.error('reorder failed:', e)
+    }
     setSortMode(false)
-    void reorderProjects(localProjects.map(p => p.id))
   }
 
   return (
@@ -102,7 +110,7 @@ export function Home() {
           </button>
           {sorting && (
             <button
-              onClick={doneSorting}
+              onClick={() => void doneSorting()}
               className="ml-auto flex items-center gap-1 text-xs text-brand-400 font-medium"
             >
               <Check size={14} />

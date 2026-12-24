@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useKysely, useQuery } from 'sqlite-remote-sync/react'
 import {
   rowToProject,
@@ -31,7 +31,8 @@ export function useProjects(): {
     db.selectFrom('projects').selectAll().orderBy('sort', 'asc').orderBy('updated_at', 'desc').execute()
       .then((rows) => rows.map(rowToProject)),
   )
-  return { projects: sortProjects(data ?? []), isLoading, refresh }
+  const projects = useMemo(() => sortProjects(data ?? []), [data])
+  return { projects, isLoading, refresh }
 }
 
 export function useCheckins(
