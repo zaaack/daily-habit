@@ -4,6 +4,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: false
+  core-js: false
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - sqlite-remote-sync
